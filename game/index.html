@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyme Ransom — free the hostage word with rhymes</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #141021; color: #f4efe4; font-family: Georgia, 'Times New Roman', serif; }
+  body { background: radial-gradient(1000px 500px at 50% -10%, #3b2560 0%, #141021 60%); }
+  #app { max-width: 860px; margin: 0 auto; padding: 12px 16px 24px; }
+  .topbar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; padding: 6px 2px 10px; border-bottom: 2px dashed #6b5b95; }
+  .brand { font-size: 20px; font-weight: bold; letter-spacing: 2px; color: #ffd23f; }
+  .topstats { display: flex; gap: 18px; font-family: 'Courier New', monospace; font-size: 14px; color: #cfc4e8; }
+  .topstats span:empty { display: none; }
+  #screen { padding-top: 14px; }
+  .card { background: #fdf6e3; color: #241d33; border-radius: 10px; padding: 22px 26px; box-shadow: 0 8px 0 #0c0916, 0 0 0 3px #ffd23f; }
+  .ransom-note { display: inline-block; background: #241d33; color: #ffd23f; font-family: 'Courier New', monospace; font-weight: bold; letter-spacing: 2px; padding: 6px 12px; transform: rotate(-1.2deg); margin-bottom: 10px; }
+  h1 { margin: 4px 0 10px; font-size: 64px; line-height: 0.95; letter-spacing: 1px; color: #b3123f; text-shadow: 3px 3px 0 #ffd23f; }
+  h2 { margin: 4px 0 8px; font-size: 30px; color: #b3123f; }
+  .premise { font-size: 18px; line-height: 1.45; max-width: 640px; }
+  .howto { background: #fff; border: 2px solid #d8cdb4; border-radius: 8px; padding: 12px 18px; margin: 14px 0; }
+  .howto h2 { font-size: 16px; letter-spacing: 2px; color: #241d33; margin: 0 0 6px; }
+  .howto ol { margin: 0; padding-left: 22px; font-size: 15.5px; line-height: 1.5; }
+  .howto li { margin: 4px 0; }
+  .controls { font-size: 14px; margin: 10px 0 2px; }
+  .twist { font-size: 14px; margin: 6px 0 0; color: #7a2d12; }
+  kbd { background: #241d33; color: #ffd23f; border-radius: 4px; padding: 1px 6px; font-family: 'Courier New', monospace; font-size: 13px; }
+  .big-btn { display: block; margin: 16px auto 4px; background: #b3123f; color: #fff; border: 0; border-radius: 8px; padding: 14px 30px; font-size: 20px; font-weight: bold; font-family: Georgia, serif; letter-spacing: 1px; cursor: pointer; box-shadow: 0 4px 0 #6d0a26; }
+  .big-btn:hover { background: #d1174b; }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6d0a26; }
+  .best-line { text-align: center; color: #6b5b95; font-size: 14px; }
+  .timer-row { display: flex; gap: 10px; align-items: center; }
+  .timer-bar { flex: 1; height: 18px; background: #e5dcc4; border-radius: 9px; overflow: hidden; border: 2px solid #241d33; }
+  .timer-bar > div { height: 100%; background: #2e9e5b; transition: width 1s linear; }
+  .timer-bar.low > div { background: #b3123f; }
+  .timer-num { font-family: 'Courier New', monospace; font-weight: bold; font-size: 22px; min-width: 52px; text-align: right; }
+  .timer-num.low { color: #b3123f; }
+  .target-box { text-align: center; padding: 12px 0 4px; }
+  .target-label { font-family: 'Courier New', monospace; letter-spacing: 3px; font-size: 13px; color: #6b5b95; }
+  .target-word { font-size: 58px; font-weight: bold; letter-spacing: 6px; color: #241d33; line-height: 1.1; }
+  .target-hint { font-size: 14px; color: #6b5b95; }
+  .hostage-box { background: #241d33; color: #f4efe4; border-radius: 8px; padding: 12px 16px; margin: 12px 0; text-align: center; }
+  .hostage-label { font-family: 'Courier New', monospace; font-size: 12.5px; letter-spacing: 1.5px; color: #ffd23f; }
+  .hostage-word { font-family: 'Courier New', monospace; font-size: 34px; font-weight: bold; letter-spacing: 2px; padding: 8px 0 2px; word-spacing: 6px; }
+  .hostage-count { font-size: 13px; color: #cfc4e8; }
+  form { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  form input { flex: 1; min-width: 200px; font-size: 18px; padding: 10px 12px; border: 2px solid #241d33; border-radius: 6px; font-family: 'Courier New', monospace; text-transform: uppercase; background: #fff; color: #241d33; }
+  form input:disabled { background: #e5dcc4; color: #8a7f9e; }
+  .send-btn, .guess-btn, .hint-btn { border: 0; border-radius: 6px; padding: 10px 16px; font-size: 15px; font-weight: bold; font-family: Georgia, serif; cursor: pointer; }
+  .send-btn { background: #2e9e5b; color: #fff; box-shadow: 0 3px 0 #1c6b3c; }
+  .guess-btn { background: #ffd23f; color: #241d33; box-shadow: 0 3px 0 #b3920a; }
+  .hint-btn { background: #e5dcc4; color: #241d33; box-shadow: 0 3px 0 #b9ad8b; }
+  .send-btn:disabled, .guess-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .hostage-locked label { color: #8a7f9e; font-size: 14px; width: 100%; }
+  .hostage-ready label { color: #b3123f; font-weight: bold; font-size: 15px; width: 100%; }
+  .feedback { min-height: 26px; font-size: 17px; font-weight: bold; margin: 6px 0; text-align: center; }
+  .feedback.good { color: #1c6b3c; }
+  .feedback.bad { color: #b3123f; }
+  .feedback.info { color: #4a3d68; }
+  .used-row { font-size: 14px; line-height: 1.9; border-top: 2px dashed #d8cdb4; padding-top: 8px; }
+  .used-label { font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: 1px; color: #6b5b95; }
+  .chip { display: inline-block; background: #2e9e5b; color: #fff; border-radius: 12px; padding: 1px 10px; margin: 1px 3px; font-family: 'Courier New', monospace; font-weight: bold; }
+  .chip.empty { background: #e5dcc4; color: #8a7f9e; font-weight: normal; }
+  .chain-row { text-align: center; font-size: 14px; color: #4a3d68; margin-top: 8px; }
+  .big-line { font-size: 20px; }
+  .score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+  .score-grid div { background: #fff; border: 2px solid #d8cdb4; border-radius: 8px; padding: 10px 6px; text-align: center; }
+  .score-grid span { display: block; font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 1px; color: #6b5b95; }
+  .score-grid strong { font-size: 26px; }
+  .rhymes-line { font-size: 15px; color: #4a3d68; }
+  .grade { font-size: 22px; }
+  .foot { text-align: center; color: #8a7f9e; font-size: 12.5px; padding-top: 12px; font-family: 'Courier New', monospace; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 640px) { h1 { font-size: 44px; } .target-word { font-size: 40px; } .hostage-word { font-size: 24px; } .score-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div id="app" aria-label="Rhyme Ransom: free the kidnapped hostage word with rhymes"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
